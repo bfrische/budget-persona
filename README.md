@@ -17,7 +17,7 @@ When the last step is done it closes the window. It runs in your real Chrome pro
 
 ## Customize
 
-Edit `config.js` (sites, searches, channels, timing, active hours), then hit the reload icon on the extension's card in `chrome://extensions`.
+Edit `config.js` (sites, searches, channels, timing, active hours), then click **Reload config** in the extension popup to apply your changes (or hit the reload icon on the extension's card in `chrome://extensions`).
 
 ## Seeing what it's doing
 

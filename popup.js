@@ -68,6 +68,10 @@ $("run").addEventListener("click", async () => {
 
 $("stop").addEventListener("click", () => chrome.runtime.sendMessage({ type: "stop" }));
 
+// Re-reads config.js from disk and restarts the extension — the same as hitting
+// the reload icon on chrome://extensions. The popup closes as it reloads.
+$("reload").addEventListener("click", () => chrome.runtime.reload());
+
 $("clear").addEventListener("click", () => chrome.storage.local.set({ history: [] }));
 $("onlyProblems").addEventListener("change", renderLog);
 
