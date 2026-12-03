@@ -269,12 +269,27 @@ async function watchYouTube(tabId, session) {
     async () => {
       const v = document.querySelector("video");
       if (!v) return "no <video> element";
-      try {
-        await v.play();
-      } catch (e) {
-        return `play() blocked: ${e.message}`;
+      // Muted playback is exempt from Chrome's autoplay policy, which keys off
+      // the element's muted state — not the tab-level mute set via chrome.tabs.
+      v.muted = true;
+      // YouTube's own player drives this same <video>, so it may pause() or swap
+      // the source while our play() promise is pending (AbortError) or right
+      // after it starts. Retry, and judge success by the element's real state
+      // rather than by whether one play() call resolved.
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          await v.play();
+        } catch (e) {
+          // A real autoplay block is fatal; an interruption by the player
+          // (AbortError) is transient, so fall through, wait, and re-check.
+          if (e.name === "NotAllowedError") return `play() blocked: ${e.message}`;
+        }
+        await new Promise((r) => setTimeout(r, 500));
+        if (!v.paused && !v.ended) {
+          return `playing (${Math.round(v.duration || 0)}s long, at ${Math.round(v.currentTime)}s)`;
+        }
       }
-      return `playing (${Math.round(v.duration || 0)}s long, at ${Math.round(v.currentTime)}s)`;
+      return "could not keep playback going (player kept pausing)";
     },
     [],
     session
